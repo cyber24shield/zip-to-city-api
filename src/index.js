@@ -11,7 +11,7 @@ function json(data, status = 200, extraHeaders = {}) {
 }
 
 function isValidUSZip(zip) {
-  return /^\\d{5}(?:-\\d{4})?$/.test(zip);
+  return /^\d{5}(?:-\d{4})?$/.test(zip);
 }
 
 export default {
