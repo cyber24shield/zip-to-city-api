@@ -1,0 +1,148 @@
+openapi: 3.0.1
+info:
+  title: ZIP Code to City and State
+  version: 1.0.0
+  description: Look up a US ZIP code and return its city, state, and place details. ZIP+4 input is accepted; lookup uses the first five digits.
+  contact:
+    name: API Support
+servers: []
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      summary: Check API health
+      description: Confirms that the Cloudflare Worker is responding.
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  service:
+                    type: string
+                    example: ZIP Code to City and State API
+                  status:
+                    type: string
+                    example: healthy
+                  version:
+                    type: string
+                    example: 1.0.0
+  /zip-to-city:
+    get:
+      operationId: getCityAndStateByZip
+      summary: Get city and state from a US ZIP code
+      description: Returns the city, state, state abbreviation, and matching place details for a US ZIP code.
+      parameters:
+        - name: zip
+          in: query
+          required: true
+          description: US ZIP code (5 digits) or ZIP+4 (12345-6789).
+          schema:
+            type: string
+            pattern: '^\\d{5}(-\\d{4})?$'
+            example: '89102'
+      responses:
+        '200':
+          description: ZIP code successfully matched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  zip:
+                    type: string
+                    example: '89102'
+                  country:
+                    type: string
+                    example: United States
+                  country_abbreviation:
+                    type: string
+                    example: US
+                  city:
+                    type: string
+                    example: Las Vegas
+                  state:
+                    type: string
+                    example: Nevada
+                  state_abbreviation:
+                    type: string
+                    example: NV
+                  places:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        city:
+                          type: string
+                          example: Las Vegas
+                        state:
+                          type: string
+                          example: Nevada
+                        state_abbreviation:
+                          type: string
+                          example: NV
+                        latitude:
+                          type: string
+                          example: '36.17'
+                        longitude:
+                          type: string
+                          example: '-115.14'
+                  source:
+                    type: string
+                    example: Zippopotam.us
+        '400':
+          description: Missing or invalid ZIP code
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: invalid_zip
+                  message:
+                    type: string
+                    example: ZIP code must be 5 digits or ZIP+4 (12345 or 12345-6789).
+        '404':
+          description: ZIP code or endpoint not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: zip_not_found
+                  message:
+                    type: string
+                    example: No location was found for ZIP code 89102.
+        '502':
+          description: Upstream location provider unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: lookup_unavailable
+                  message:
+                    type: string
+                    example: The location lookup service is temporarily unavailable. Please try again.
